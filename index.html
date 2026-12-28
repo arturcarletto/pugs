@@ -115,7 +115,7 @@ html, body, #canvas { background: #b0e23a !important; touch-action: none; oversc
 </style>
 <script>
 addEventListener("DOMContentLoaded", () => {
-	const v = document.createElement("div"); v.id = "vire"; v.innerHTML = "<i></i>Vire o celular de lado"; document.body.append(v);
+	const v = document.createElement("div"); v.id = "vire"; v.innerHTML = "<i></i>" + ({ pt: "Vire o celular de lado", es: "Gira el teléfono", fr: "Tourne ton téléphone", de: "Dreh dein Handy quer" }[navigator.language.slice(0, 2)] || "Turn your phone sideways"); document.body.append(v);
 	// No Android o primeiro toque põe em tela cheia e deitado. No iPhone isso só vale pelo ícone na tela de início.
 	const cheia = () => { if (document.fullscreenElement || !matchMedia("(pointer: coarse)").matches || !document.documentElement.requestFullscreen) return;
 		document.documentElement.requestFullscreen({ navigationUI: "hide" }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape")).catch(() => {}); };
@@ -186,7 +186,7 @@ window.PugsMusica = (() => {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":34399528,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":34448184,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
