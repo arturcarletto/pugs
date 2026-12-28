@@ -123,6 +123,51 @@ addEventListener("DOMContentLoaded", () => {
 	addEventListener("contextmenu", e => e.preventDefault());
 });
 </script>
+<script>
+// A música na versão de link. O jogo travaria para abrir cada camada e elas começariam fora de tempo;
+// aqui o próprio navegador abre os arquivos sem travar e solta todas as camadas no mesmo instante. Quem chama: cenas/sons.gd.
+window.PugsMusica = (() => {
+	const FOLGA = 0.5, TAXA = 32000, m = {}; let ctx, geral, quer = "";
+	const liga = () => { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); geral = ctx.createGain(); geral.connect(ctx.destination); } if (!document.hidden && ctx.state !== "running") ctx.resume().catch(() => {}); };
+	for (const e of ["pointerdown", "pointerup", "touchend", "keydown"]) addEventListener(e, liga, { passive: true, capture: true });
+	document.addEventListener("visibilitychange", () => { if (!ctx) return; document.hidden ? ctx.suspend().catch(() => {}) : liga(); });
+	const abre = async (nome) => {
+		const r = await fetch(nome + ".mp3"); if (!r.ok) throw new Error(nome);
+		const b = await r.arrayBuffer(), O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+		return new Promise((sim, nao) => { const p = new O(2, 1, TAXA).decodeAudioData(b, sim, nao); if (p && p.catch) p.catch(nao); });
+	};
+	const prepara = (q) => { const a = m[q]; if (a.sons || a.abrindo || performance.now() < a.espera) return; a.abrindo = true;
+		Promise.all(a.nomes.map(abre)).then((s) => { a.sons = s; a.abrindo = false; }, () => { a.abrindo = false; a.espera = performance.now() + 15000; }); };
+	const tira = (a) => { for (const f of a.fontes) { try { f.stop(); } catch (e) {} f.disconnect(); } for (const g of a.ganhos) g.disconnect(); a.fontes = []; a.ganhos = []; };
+	return {
+		// chamado todo quadro com a música da vez: devolve se já está soando
+		toca(q, camadas, duracao, inicio) {
+			const a = m[q] ??= { nomes: camadas.split(",").map((c) => "mus_" + q + "_" + c), fontes: [], ganhos: [], espera: 0, dura: duracao };
+			quer = q; if (a.fontes.length) return true;
+			if (!a.sons) { prepara(q); return false; }
+			if (!ctx || ctx.state !== "running") return false;
+			const quando = ctx.currentTime + 0.06; a.zero = quando - inicio;
+			for (const s of a.sons) { const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = s; f.loop = true; f.loopStart = FOLGA; f.loopEnd = FOLGA + duracao; g.gain.value = 0; f.connect(g); g.connect(geral); f.start(quando, FOLGA + inicio); a.fontes.push(f); a.ganhos.push(g); }
+			for (const k in m) if (k !== q && !m[k].fontes.length && Object.values(m).filter((o) => o.sons).length > 2) m[k].sons = null; // celular tem pouca memória
+			return true;
+		},
+		adianta(q, camadas, duracao) { m[q] ??= { nomes: camadas.split(",").map((c) => "mus_" + q + "_" + c), fontes: [], ganhos: [], espera: 0, dura: duracao }; prepara(q); },
+		volume(q, v) { const a = m[q]; if (!a || !a.ganhos.length) return; v.split(",").forEach((x, i) => a.ganhos[i] && a.ganhos[i].gain.setTargetAtTime(+x, ctx.currentTime, 0.03)); },
+		para(q) { if (m[q]) tira(m[q]); if (quer === q) quer = ""; },
+		posicao(q) { const a = m[q]; return a && a.fontes.length ? (((ctx.currentTime - a.zero) % a.dura) + a.dura) % a.dura : -1; },
+	};
+})();
+// No aplicativo um limitador segura o pico quando muita coisa toca junta. Aqui o jogo liga direto na saída: entra um no meio.
+(() => {
+	const liga = AudioNode.prototype.connect, meio = new WeakMap();
+	AudioNode.prototype.connect = function (d, ...r) {
+		if (!(d instanceof AudioDestinationNode) || (window.OfflineAudioContext && this.context instanceof OfflineAudioContext)) return liga.call(this, d, ...r);
+		let c = meio.get(this.context);
+		if (!c) { c = this.context.createDynamicsCompressor(); c.threshold.value = -8; c.knee.value = 6; c.ratio.value = 14; c.attack.value = 0.002; c.release.value = 0.12; const g = this.context.createGain(); g.gain.value = 0.85; liga.call(c, g); liga.call(g, d); meio.set(this.context, c); }
+		liga.call(this, c); return d;
+	};
+})();
+</script>
 </head>
 	<body>
 		<canvas id="canvas">
@@ -141,7 +186,7 @@ addEventListener("DOMContentLoaded", () => {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":33326752,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":34394568,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
