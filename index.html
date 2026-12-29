@@ -172,7 +172,7 @@ window.PugsMusica = (() => {
 // Versão nova no link: procura sozinha, baixa por trás enquanto a pessoa joga e deixa pronta. Quem decide a hora de trocar é o jogo (cenas/navegador.gd).
 // Funciona com o guardador do navegador (jogo aberto sem internet) e sem ele. O carimbo e a lista saem de ferramentas/navegador.sh.
 window.PugsVersao = (() => {
-	const MEU = "0.1.14-1798583141", MEUS = {"index.pck": {"md5": "7c00ec45a8cb2b56239ca5d19d27c0d6", "tamanho": 41212464}, "index.wasm": {"md5": "3f89e6c36fcfc44fc2744a6a156f0e54", "tamanho": 32012415}}, A_CADA = 15 * 60e3;
+	const MEU = "0.1.16-1798587888", MEUS = {"index.pck": {"md5": "13a0e6b7b74f1724ee3ab785d5a6caa5", "tamanho": 43394164}, "index.wasm": {"md5": "3f89e6c36fcfc44fc2744a6a156f0e54", "tamanho": 32012415}}, A_CADA = 15 * 60e3;
 	let estado = "", alvo = null, ultima = 0, guardador = null;
 	const guarda = (k, v) => { try { v === undefined ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }, le = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
 	const poupa = () => { const c = navigator.connection; return !!c && (c.saveData === true || c.type === "cellular"); }; // internet do celular: pergunta antes de baixar
@@ -244,7 +244,7 @@ window.PugsVersao = (() => {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":41212464,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":43394164,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
