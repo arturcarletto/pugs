@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Pugs</title>
+		<title>Pug Playground</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -172,7 +172,7 @@ window.PugsMusica = (() => {
 // Versão nova no link: procura sozinha, baixa por trás enquanto a pessoa joga e deixa pronta. Quem decide a hora de trocar é o jogo (cenas/navegador.gd).
 // Funciona com o guardador do navegador (jogo aberto sem internet) e sem ele. O carimbo e a lista saem de ferramentas/navegador.sh.
 window.PugsVersao = (() => {
-	const MEU = "0.1.20-1798629482", MEUS = {"index.pck": {"md5": "705e675b588ba26d81059bda993b9e43", "tamanho": 45923780}, "index.wasm": {"md5": "3f89e6c36fcfc44fc2744a6a156f0e54", "tamanho": 32012415}}, A_CADA = 15 * 60e3;
+	const MEU = "0.1.21-1798668472", MEUS = {"index.pck": {"md5": "3247cb590fb2adb2825a9a5ee2c3d69c", "tamanho": 49457888}, "index.wasm": {"md5": "3f89e6c36fcfc44fc2744a6a156f0e54", "tamanho": 32012415}}, A_CADA = 15 * 60e3;
 	let estado = "", alvo = null, ultima = 0, guardador = null;
 	const guarda = (k, v) => { try { v === undefined ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }, le = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
 	const poupa = () => { const c = navigator.connection; return !!c && (c.saveData === true || c.type === "cellular"); }; // internet do celular: pergunta antes de baixar
@@ -183,8 +183,8 @@ window.PugsVersao = (() => {
 		const b = await r.blob(); if (alvo.arquivos[n] && b.size !== alvo.arquivos[n].tamanho) throw new Error(n + " veio cortado");
 		return new Response(b, { headers: { "content-type": r.headers.get("content-type") || "application/octet-stream", "content-length": String(b.size) } });
 	};
-	const espera_nova = async (reg) => { // o guardador novo já instalado e esperando a vez
-		await reg.update(); for (let i = 0; i < 120; i++) { if (reg.waiting) return reg.waiting; if (!reg.installing && i > 8) return null; await espera(500); } return null; };
+	const espera_nova = async (reg) => { // o guardador novo já instalado e esperando a vez; se ainda instala, quem espera é o de uma versão que já passou
+		await reg.update(); for (let i = 0; i < 120; i++) { if (reg.waiting && !reg.installing) return reg.waiting; if (!reg.installing && i > 8) return null; await espera(500); } return null; };
 	const baixa = async () => {
 		estado = "baixando"; guardador = null;
 		const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null, novo = reg && reg.active ? await espera_nova(reg) : null;
@@ -244,7 +244,7 @@ window.PugsVersao = (() => {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":45923780,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":49457888,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

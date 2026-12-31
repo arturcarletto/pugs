@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798629482|6693796';
+const CACHE_VERSION = '1798668472|6877907';
 /** @type {string} */
 const CACHE_PREFIX = 'Pugs-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
